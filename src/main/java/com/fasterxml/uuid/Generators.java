@@ -20,6 +20,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.MessageDigest;
 import java.util.*;
 
+import com.fasterxml.uuid.impl.LazyRandom;
 import com.fasterxml.uuid.impl.NameBasedGenerator;
 import com.fasterxml.uuid.impl.RandomBasedGenerator;
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
@@ -289,7 +290,7 @@ public class Generators
     {
         UUIDTimer timer;
         try {
-            timer = new UUIDTimer(new Random(System.currentTimeMillis()), sync);
+            timer = new UUIDTimer(LazyRandom.sharedSecureRandom(), sync);
         } catch (IOException e) {
             throw new IllegalArgumentException("Failed to create UUIDTimer with specified synchronizer: "+e.getMessage(), e);
         }
@@ -363,7 +364,7 @@ public class Generators
     {
         if (_sharedTimer == null) {
             try {
-                _sharedTimer = new UUIDTimer(new java.util.Random(System.currentTimeMillis()), null);
+                _sharedTimer = new UUIDTimer(LazyRandom.sharedSecureRandom(), null);
             } catch (IOException e) {
                 throw new IllegalArgumentException("Failed to create UUIDTimer with specified synchronizer: "+e.getMessage(), e);
             }
