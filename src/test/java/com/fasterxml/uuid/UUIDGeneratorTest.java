@@ -230,6 +230,31 @@ public class UUIDGeneratorTest
         checkUUIDArrayForCorrectEthernetAddress(uuid_array, ethernet_address);
     }
 
+    /**
+     * Test that time-based generators built in quick succession get distinct
+     * clock sequences, instead of one derived from the system clock.
+     */
+    @Test
+    public void testGenerateTimeBasedUUIDClockSequenceIsRandomized()
+    {
+        EthernetAddress ethernet_address =
+            new EthernetAddress("87:F5:93:06:D3:0C");
+
+        // Clock sequence sits in the 14 bits right after the variant bits, that is,
+        // in the 16 most significant bits of the second long
+        Set<Long> clock_sequences = new HashSet<Long>();
+        for (int i = 0; i < 1000; ++i) {
+            TimeBasedGenerator uuid_gen = Generators.timeBasedGenerator(ethernet_address,
+                    (TimestampSynchronizer) null);
+            clock_sequences.add(uuid_gen.generate().getLeastSignificantBits() >>> 48);
+        }
+
+        // The loop runs within a few milliseconds, so a clock-derived sequence leaves
+        // us with just a handful of distinct values
+        assertTrue(clock_sequences.size() > 500,
+                "Expected close to 1000 distinct clock sequences, got "+clock_sequences.size());
+    }
+
     @Test
     public void testV7value() 
     {
