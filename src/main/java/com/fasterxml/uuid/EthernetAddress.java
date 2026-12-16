@@ -74,12 +74,13 @@ public class EthernetAddress
     {
         int len = addrStr.length();
         long addr = 0L;
-        
+        int i = 0;
+
         /* Ugh. Although the most logical format would be the 17-char one
          * (12 hex digits separated by colons), apparently leading zeroes
          * can be omitted. Thus... Can't just check string length. :-/
          */
-        for (int i = 0, j = 0; j < 6; ++j) {
+        for (int j = 0; j < 6; ++j) {
             if (i >= len) {
                 // Is valid if this would have been the last byte:
                 if (j == 5) {
@@ -129,16 +130,21 @@ public class EthernetAddress
 
             addr = (addr << 8) | value;
             
-            if (c != ':') {
+            // Separator only follows the first five groups:
+            if (c != ':' && j < 5) {
                 if (i < len) {
                     if (addrStr.charAt(i) != ':') {
                         throw new NumberFormatException("Expected ':', got ('"+ addrStr.charAt(i)+"')");
                     }
                     ++i;
-                } else if (j < 5) {
+                } else {
                     throw new NumberFormatException("Incomplete ethernet address (missing one or more digits");
                 }
             }
+        }
+        if (i < len) {
+            throw new NumberFormatException("Extra characters in ethernet address, starting at #"
+                    +i+" ('"+addrStr.charAt(i)+"')");
         }
         _address = addr;
     }
