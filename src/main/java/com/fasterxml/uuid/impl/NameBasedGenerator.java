@@ -117,7 +117,7 @@ public class NameBasedGenerator extends StringArgGenerator
     public UUID generate(String name)
     {
         // !!! TODO: 14-Oct-2010, tatu: could re-purpose faster UTF-8 encoding from Jackson
-        return generate(name.getBytes(_utf8));
+        return generate(_utf8Bytes(name));
     }
     
     @Override
@@ -133,5 +133,36 @@ public class NameBasedGenerator extends StringArgGenerator
             digest = _digester.digest();
         }
         return UUIDUtil.constructUUID(_type, digest);
+    }
+
+    /*
+    /**********************************************************************
+    /* Internal methods
+    /**********************************************************************
+     */
+
+    /**
+     * Encodes name as UTF-8, but unlike {@link String#getBytes(Charset)} fails on
+     * input that is not valid UTF-16 instead of substituting a replacement byte for
+     * each unpaired surrogate: that substitution is lossy, and makes distinct names
+     * digest to the same UUID.
+     */
+    private static byte[] _utf8Bytes(String name)
+    {
+        for (int i = 0, end = name.length(); i < end; ++i) {
+            char c = name.charAt(i);
+            if (!Character.isSurrogate(c)) {
+                continue;
+            }
+            if (Character.isHighSurrogate(c) && (i + 1) < end
+                    && Character.isLowSurrogate(name.charAt(i + 1))) {
+                ++i;
+                continue;
+            }
+            throw new IllegalArgumentException(String.format(
+                    "Name is not valid UTF-16: unpaired surrogate 0x%04X at index %d",
+                    (int) c, i));
+        }
+        return name.getBytes(_utf8);
     }
 }
