@@ -81,72 +81,44 @@ public class EthernetAddress
          * can be omitted. Thus... Can't just check string length. :-/
          */
         for (int j = 0; j < 6; ++j) {
-            if (i >= len) {
-                // Is valid if this would have been the last byte:
-                if (j == 5) {
-                    addr <<= 8;
-                    break;
+            // Separator required before all groups but the first
+            if (j > 0) {
+                if (i >= len) {
+                    throw new NumberFormatException("Incomplete ethernet address (missing one or more digits)");
                 }
-                throw new NumberFormatException("Incomplete ethernet address (missing one or more digits");
-            }
-            
-            char c = addrStr.charAt(i);
-            ++i;
-            int value;
-            
-            // The whole number may be omitted (if it was zero):
-            if (c == ':') {
-                value = 0;
-            } else {
-                // No, got at least one digit?
-                if (c >= '0' && c <= '9') {
-                    value = (c - '0');
-                } else if (c >= 'a' && c <= 'f') {
-                    value = (c - 'a' + 10);
-                } else if (c >= 'A' && c <= 'F') {
-                    value = (c - 'A' + 10);
-                } else {
-                    throw new NumberFormatException("Non-hex character '"+c+"'");
+                if (addrStr.charAt(i) != ':') {
+                    throw new NumberFormatException("Expected ':', got ('"+ addrStr.charAt(i)+"')");
                 }
-                
-                // How about another one?
-                if (i < len) {
-                    c = addrStr.charAt(i);
-                    ++i;
-                    if (c != ':') {
-                        value = (value << 4);
-                        if (c >= '0' && c <= '9') {
-                            value |= (c - '0');
-                        } else if (c >= 'a' && c <= 'f') {
-                            value |= (c - 'a' + 10);
-                        } else if (c >= 'A' && c <= 'F') {
-                            value |= (c - 'A' + 10);
-                        } else {
-                            throw new NumberFormatException("Non-hex character '"+c+"'");
-                        }
-                    }
-                }
+                ++i;
             }
 
-            addr = (addr << 8) | value;
-            
-            // Separator only follows the first five groups:
-            if (c != ':' && j < 5) {
-                if (i < len) {
-                    if (addrStr.charAt(i) != ':') {
-                        throw new NumberFormatException("Expected ':', got ('"+ addrStr.charAt(i)+"')");
-                    }
-                    ++i;
-                } else {
-                    throw new NumberFormatException("Incomplete ethernet address (missing one or more digits");
-                }
+            // Zero to two digits: the whole number may be omitted (if it was zero)
+            int value = 0;
+            for (int end = Math.min(i + 2, len); i < end && addrStr.charAt(i) != ':'; ++i) {
+                value = (value << 4) | _hexDigit(addrStr.charAt(i));
             }
+            addr = (addr << 8) | value;
         }
         if (i < len) {
             throw new NumberFormatException("Extra characters in ethernet address, starting at #"
                     +i+" ('"+addrStr.charAt(i)+"')");
         }
         _address = addr;
+    }
+
+    // NOTE: not using `Character.digit()` as that accepts non-ASCII digits too
+    private static int _hexDigit(char c)
+    {
+        if (c >= '0' && c <= '9') {
+            return c - '0';
+        }
+        if (c >= 'a' && c <= 'f') {
+            return c - 'a' + 10;
+        }
+        if (c >= 'A' && c <= 'F') {
+            return c - 'A' + 10;
+        }
+        throw new NumberFormatException("Non-hex character '"+c+"'");
     }
     
     /**

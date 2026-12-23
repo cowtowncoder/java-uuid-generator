@@ -56,6 +56,12 @@ public class EthernetAddressTest
         "01:23:45:67:89:ab:";
     private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3 =
         "01:23:45:67:89::ab";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4 =
+        "01:23:45:67:89:a:";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5 =
+        "01:23:45:67:89::";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6 =
+        "::::::";
     private static final String NON_HEX_ETHERNET_ADDRESS_STRING =
         "NON-HEX0-FORSURE0";
     private static final String RANDOM_PROPER_LENGTH_STRING =
@@ -306,6 +312,12 @@ public class EthernetAddressTest
             TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_2);
         badStringEthernetAddressConstructorHelper(
             TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6);
         badStringEthernetAddressConstructorHelper(
             NON_HEX_ETHERNET_ADDRESS_STRING);
         badStringEthernetAddressConstructorHelper(
@@ -1181,6 +1193,9 @@ public class EthernetAddressTest
         badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_1);
         badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_2);
         badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6);
         badStringValueOfHelper(NON_HEX_ETHERNET_ADDRESS_STRING);
         badStringValueOfHelper(RANDOM_PROPER_LENGTH_STRING);
     
