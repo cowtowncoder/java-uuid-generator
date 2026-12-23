@@ -170,4 +170,4 @@ Keshava P (Keshava-kesh@github)
    [5.2.1]
   * Contributed #156: `NameBasedGenerator.generate(String)` should reject names with
     unpaired surrogates (instead of generating same UUID for distinct names)
-   [5.2.1]
+   [5.3.0]

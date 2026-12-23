@@ -4,6 +4,12 @@ Project: java-uuid-generator
 Releases
 ============================================================================
 
+5.3.0 (not yet released)
+
+#156: `NameBasedGenerator.generate(String)` should reject names with unpaired
+  surrogates (instead of generating same UUID for distinct names)
+ (contributed by @Keshava-kesh)
+
 5.2.1 (not yet released)
 
 #149: `EthernetAddress(long)` retains bits outside the documented address range
@@ -13,9 +19,6 @@ Releases
  (contributed by @Keshava-kesh)
 #155: `EthernetAddress(String)` (and `valueOf(String)`) should reject trailing
   content after 6th group
- (contributed by @Keshava-kesh)
-#156: `NameBasedGenerator.generate(String)` should reject names with unpaired
-  surrogates (instead of generating same UUID for distinct names)
  (contributed by @Keshava-kesh)
 
 5.2.0 (05-Dec-2025)
