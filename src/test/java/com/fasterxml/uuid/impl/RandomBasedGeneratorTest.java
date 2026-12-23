@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Test class focusing on verifying functionality provided by
  * {@link RandomBasedGenerator}.
  *
- * @since 5.2
+ * @since 5.2.1
  */
 public class RandomBasedGeneratorTest
 {
