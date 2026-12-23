@@ -1,7 +1,6 @@
 package com.fasterxml.uuid.impl;
 
 import java.security.SecureRandom;
-import java.util.Arrays;
 import java.util.UUID;
 
 import com.fasterxml.uuid.Generators;
@@ -45,18 +44,12 @@ public class RandomBasedGeneratorTest
     public void testAllRandomBytesUsed()
     {
         byte[] bytes = new byte[16];
-        Arrays.fill(bytes, 8, 16, (byte) 0xFF);
+        for (int i = 0; i < bytes.length; ++i) {
+            bytes[i] = (byte) (0xF0 + i);
+        }
         UUID uuid = Generators.randomBasedGenerator(new FixedSecureRandom(bytes)).generate();
 
-        assertEquals(4, uuid.version());
-        assertEquals(2, uuid.variant());
-        assertEquals("00000000-0000-4000-bfff-ffffffffffff", uuid.toString());
-
-        // ... and the last byte is no exception
-        bytes[15] = (byte) 0x00;
-        UUID uuid2 = Generators.randomBasedGenerator(new FixedSecureRandom(bytes)).generate();
-
-        assertEquals("00000000-0000-4000-bfff-ffffffffff00", uuid2.toString());
-        assertNotEquals(uuid, uuid2);
+        // all bytes in order, except for version (byte 6) and variant (byte 8) bits
+        assertEquals("f0f1f2f3-f4f5-46f7-b8f9-fafbfcfdfeff", uuid.toString());
     }
 }
