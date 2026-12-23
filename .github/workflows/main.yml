@@ -59,10 +59,13 @@ jobs:
         workflow: main.yml
         branch: ${{ github.event.pull_request.base.ref }}
         event: push
+        # Failure of another JDK's build does not matter: use latest run with a report
+        workflow_conclusion: completed
+        search_artifacts: true
         name: jacoco-report
         path: base-coverage/
-    # Comment itself is posted by `coverage-comment.yml`
-    - name: Generate coverage comment
+    # Only numbers are passed on: `coverage-comment.yml` validates them, writes the comment
+    - name: Extract coverage numbers
       if: ${{ github.event_name == 'pull_request' && matrix.java_version == '8' }}
       env:
         PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -74,45 +77,26 @@ jobs:
             'NR>1 { missed += $m; covered += $c }
              END { if (missed + covered > 0) printf "%.2f", (covered * 100.0) / (missed + covered) }' "$1"
         }
-        format_delta() {
-          awk -v curr="$1" -v base="$2" 'BEGIN {
-            d = curr - base
-            if (d > 0.001) printf "📈 **+%.2f%%**", d
-            else if (d < -0.001) printf "📉 **%.2f%%**", d
-            else print "no change"
-          }'
-        }
 
-        COVERAGE=$(parse_coverage target/site/jacoco/jacoco.csv 4 5)
-        BRANCHES=$(parse_coverage target/site/jacoco/jacoco.csv 6 7)
-        COV_DELTA="n/a"
-        BR_DELTA="n/a"
-        if [ -f base-coverage/jacoco.csv ]; then
-          COV_DELTA=$(format_delta "$COVERAGE" "$(parse_coverage base-coverage/jacoco.csv 4 5)")
-          BR_DELTA=$(format_delta "$BRANCHES" "$(parse_coverage base-coverage/jacoco.csv 6 7)")
-        else
-          echo "No base branch coverage found"
-        fi
-
-        mkdir -p pr-comment
-        echo "$PR_NUMBER" > pr-comment/pr-number.txt
-        cat > pr-comment/comment-body.txt <<EOF
-        ## 📊 Overall Code Coverage
-
-        | Metric | Coverage | Change |
-        |--------|----------|--------|
-        | Instructions | **${COVERAGE}%** | ${COV_DELTA} |
-        | Branches | **${BRANCHES}%** | ${BR_DELTA} |
-
-        > Overall project coverage from JaCoCo test results (JDK 8). Change is relative to the latest base branch build.
-
-        <!-- jacoco-coverage-comment -->
-        EOF
-        cat pr-comment/comment-body.txt >> "$GITHUB_STEP_SUMMARY"
-    - name: Upload PR comment
+        mkdir -p pr-coverage
+        echo "$PR_NUMBER" > pr-coverage/pr-number.txt
+        # Lines: instruction coverage, branch coverage
+        for type in current base; do
+          csv=target/site/jacoco/jacoco.csv
+          if [ "$type" = "base" ]; then
+            csv=base-coverage/jacoco.csv
+          fi
+          if [ -f "$csv" ]; then
+            printf '%s\n%s\n' "$(parse_coverage "$csv" 4 5)" "$(parse_coverage "$csv" 6 7)" > "pr-coverage/$type.txt"
+            echo "Coverage ($type), instructions / branches: $(paste -sd/ "pr-coverage/$type.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No $type coverage found"
+          fi
+        done
+    - name: Upload coverage numbers
       if: ${{ github.event_name == 'pull_request' && matrix.java_version == '8' }}
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: pr-comment
-        path: pr-comment/
+        name: pr-coverage
+        path: pr-coverage/
         retention-days: 1
