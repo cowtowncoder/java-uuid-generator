@@ -20,6 +20,9 @@ public class UUIDUtilTest
 {
     final static int TEST_REPS = 1_000_000;
 
+    // Shared `UUIDTimer` (v1, v6) may run ahead of system clock by up to this much
+    final static long MAX_TIMER_ADVANCE_MSECS = 100L;
+
     @Test
     public void testNilUUID() {
         UUID nil = UUIDUtil.nilUUID();
@@ -50,9 +53,7 @@ public class UUIDUtilTest
     @Test
     public void testExtractTimestampUUIDTimeBasedCurrentTimemillis() {
         TimeBasedGenerator generator = Generators.timeBasedGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid2 = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid2));
+        _verifyCurrentTimestamp(generator, MAX_TIMER_ADVANCE_MSECS);
     }
 
 
@@ -70,9 +71,7 @@ public class UUIDUtilTest
     @Test
     public void testExtractTimestampUUIDTimeBasedReorderedCurrentTimeMillis() {
         NoArgGenerator generator = Generators.timeBasedReorderedGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid));
+        _verifyCurrentTimestamp(generator, MAX_TIMER_ADVANCE_MSECS);
     }
 
     @Test
@@ -89,9 +88,7 @@ public class UUIDUtilTest
     @Test
     public void testExtractTimestampUUIDEpochBasedCurrentTimeMillis() {
         NoArgGenerator generator = Generators.timeBasedEpochGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid));
+        _verifyCurrentTimestamp(generator, 0L);
     }
 
 
@@ -112,5 +109,16 @@ public class UUIDUtilTest
         assertEquals(0L, UUIDUtil.extractTimestamp(UUID.fromString("00000000-0000-0000-0000-000000000000")));
         assertEquals(0L, UUIDUtil.extractTimestamp(UUIDUtil.nilUUID()));
         assertEquals(0L, UUIDUtil.extractTimestamp(UUIDUtil.maxUUID()));
+    }
+
+    // Clock may tick between calls so cannot expect an exact match
+    private void _verifyCurrentTimestamp(NoArgGenerator generator, long maxAdvance) {
+        final long before = System.currentTimeMillis();
+        final UUID uuid = generator.generate();
+        final long after = System.currentTimeMillis();
+        final long actual = UUIDUtil.extractTimestamp(uuid);
+
+        assertTrue(actual >= before && actual <= after + maxAdvance,
+                () -> "Timestamp "+actual+" not within ["+before+", "+after+" + "+maxAdvance+"]");
     }
 }
