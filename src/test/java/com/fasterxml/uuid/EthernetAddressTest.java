@@ -50,6 +50,18 @@ public class EthernetAddressTest
         "01:23:45:67:89fab";
     private static final String IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_6 =
         "01f23f45f67f89fab";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_1 =
+        "01:23:45:67:89:ab:cd";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_2 =
+        "01:23:45:67:89:ab:";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3 =
+        "01:23:45:67:89::ab";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4 =
+        "01:23:45:67:89:a:";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5 =
+        "01:23:45:67:89::";
+    private static final String TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6 =
+        "::::::";
     private static final String NON_HEX_ETHERNET_ADDRESS_STRING =
         "NON-HEX0-FORSURE0";
     private static final String RANDOM_PROPER_LENGTH_STRING =
@@ -294,6 +306,18 @@ public class EthernetAddressTest
             IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_5);
         badStringEthernetAddressConstructorHelper(
             IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_6);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_1);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_2);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5);
+        badStringEthernetAddressConstructorHelper(
+            TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6);
         badStringEthernetAddressConstructorHelper(
             NON_HEX_ETHERNET_ADDRESS_STRING);
         badStringEthernetAddressConstructorHelper(
@@ -1166,6 +1190,12 @@ public class EthernetAddressTest
         badStringValueOfHelper(IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_4);
         badStringValueOfHelper(IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_5);
         badStringValueOfHelper(IMPROPER_NUM_COLONS_ETHERNET_ADDRESS_STRING_6);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_1);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_2);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_3);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_4);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_5);
+        badStringValueOfHelper(TOO_MANY_GROUPS_ETHERNET_ADDRESS_STRING_6);
         badStringValueOfHelper(NON_HEX_ETHERNET_ADDRESS_STRING);
         badStringValueOfHelper(RANDOM_PROPER_LENGTH_STRING);
     
@@ -1424,5 +1454,26 @@ public class EthernetAddressTest
             }
         }
         fail("Array1 and Array2 matched");
+    }
+
+    @Test
+    public void longConstructorUsesOnlyLowestSixBytes() {
+        long expected = 0x0123456789abL;
+        EthernetAddress canonical = new EthernetAddress(expected);
+        for (long highBits : new long[] { 0x0001000000000000L, Long.MIN_VALUE, 0xffff000000000000L }) {
+            EthernetAddress address = new EthernetAddress(highBits | expected);
+            assertEquals(expected, address.toLong());
+            assertEthernetAddressesMatchHelper(canonical, address);
+            assertEthernetAddressEqualOrderHelper(canonical, address);
+            assertEquals(canonical.hashCode(), address.hashCode());
+        }
+    }
+
+    @Test
+    public void longFactoryRoundTripsNegativeInput() {
+        EthernetAddress address = EthernetAddress.valueOf(-1L);
+        assertEquals(0xffffffffffffL, address.toLong());
+        assertEquals(address, new EthernetAddress(address.toString()));
+        assertEquals(address, new EthernetAddress(address.toByteArray()));
     }
 }

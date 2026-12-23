@@ -1,0 +1,100 @@
+name: Post Coverage Comment
+# Posts coverage calculated by "Build" workflow for PRs: separate since PRs from forks
+# only get a read-only token. Never check out or run PR code here.
+on:
+  workflow_run:
+    workflows: ["Build"]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: 'ubuntu-latest'
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    steps:
+    # May be missing if PR branch has older version of `main.yml`
+    - name: Download coverage numbers
+      id: download
+      continue-on-error: true
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: pr-coverage
+        path: pr-coverage/
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Post coverage comment
+      if: steps.download.outcome == 'success'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPO: ${{ github.repository }}
+        HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        # Artifact comes from PR build so contents are untrusted: only accept numbers
+        PR_NUMBER=$(cat pr-coverage/pr-number.txt)
+        if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+          echo "ERROR: invalid PR number"
+          exit 1
+        fi
+        PR_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha)
+        if [ "$PR_SHA" != "$HEAD_SHA" ]; then
+          echo "Build is not for the latest commit of PR $PR_NUMBER, skipping"
+          exit 0
+        fi
+
+        # Prints given line of file if it is a valid percentage; otherwise nothing
+        read_percentage() {
+          if [ -f "$1" ]; then
+            local value
+            value=$(sed -n "$2p" "$1")
+            if [[ "$value" =~ ^[0-9]{1,3}\.[0-9]{2}$ ]]; then
+              echo "$value"
+            fi
+          fi
+        }
+        format_delta() {
+          if [ -z "$2" ]; then
+            echo "n/a"
+            return
+          fi
+          awk -v curr="$1" -v base="$2" 'BEGIN {
+            d = curr - base
+            if (d > 0.001) printf "📈 **+%.2f%%**", d
+            else if (d < -0.001) printf "📉 **%.2f%%**", d
+            else print "no change"
+          }'
+        }
+
+        COVERAGE=$(read_percentage pr-coverage/current.txt 1)
+        BRANCHES=$(read_percentage pr-coverage/current.txt 2)
+        if [ -z "$COVERAGE" ] || [ -z "$BRANCHES" ]; then
+          echo "ERROR: missing or invalid coverage numbers"
+          exit 1
+        fi
+        COV_DELTA=$(format_delta "$COVERAGE" "$(read_percentage pr-coverage/base.txt 1)")
+        BR_DELTA=$(format_delta "$BRANCHES" "$(read_percentage pr-coverage/base.txt 2)")
+
+        cat > comment-body.txt <<EOF
+        ## 📊 Overall Code Coverage
+
+        | Metric | Coverage | Change |
+        |--------|----------|--------|
+        | Instructions | **${COVERAGE}%** | ${COV_DELTA} |
+        | Branches | **${BRANCHES}%** | ${BR_DELTA} |
+
+        > Overall project coverage from JaCoCo test results (JDK 8). Change is relative to the latest base branch build.
+
+        <!-- jacoco-coverage-comment -->
+        EOF
+
+        # Replace earlier coverage comment(s), if any
+        gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+          --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- jacoco-coverage-comment -->"))) | .id' |
+        while read -r id; do
+          gh api -X DELETE "repos/$REPO/issues/comments/$id" || echo "Warning: failed to delete comment $id"
+        done
+
+        jq -n --rawfile body comment-body.txt '{body: $body}' |
+          gh api "repos/$REPO/issues/$PR_NUMBER/comments" --input - --silent
