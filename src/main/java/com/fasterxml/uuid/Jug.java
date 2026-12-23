@@ -241,7 +241,7 @@ public class Jug
                     if (verbose) {
                         System.out.print("(no address specified, generating dummy address: ");
                     }
-                    addr = EthernetAddress.constructMulticastAddress(new java.util.Random(System.currentTimeMillis()));
+                    addr = EthernetAddress.constructMulticastAddress();
                     if (verbose) {
                         System.out.print(addr.toString());
                         System.out.println(")");
