@@ -154,4 +154,9 @@ Alexander Ilinykh (divinenickname@github)
 
 Chad Parry (chadparry@github)
   * Contributed #124: TimeBasedEpochGenerator should prevent overflow
-   [5.3.0]
+   [5.2.0]
+
+박재홍 (PHJ2000@github)
+  * Reported, contributed fix for #149: `EthernetAddress(long)` retains bits
+    outside the documented address range
+   [5.2.1]

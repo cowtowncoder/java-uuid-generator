@@ -4,6 +4,11 @@ Project: java-uuid-generator
 Releases
 ============================================================================
 
+5.2.1 (not yet released)
+
+#149: `EthernetAddress(long)` retains bits outside the documented address range
+ (reported, fix contributed by @PHJ2000)
+
 5.2.0 (05-Dec-2025)
 
 #124: TimeBasedEpochGenerator should prevent overflow
