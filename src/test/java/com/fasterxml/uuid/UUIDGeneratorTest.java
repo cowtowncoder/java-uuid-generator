@@ -240,13 +240,11 @@ public class UUIDGeneratorTest
         EthernetAddress ethernet_address =
             new EthernetAddress("87:F5:93:06:D3:0C");
 
-        // Clock sequence sits in the 14 bits right after the variant bits, that is,
-        // in the 16 most significant bits of the second long
-        Set<Long> clock_sequences = new HashSet<Long>();
+        Set<Integer> clock_sequences = new HashSet<>();
         for (int i = 0; i < 1000; ++i) {
             TimeBasedGenerator uuid_gen = Generators.timeBasedGenerator(ethernet_address,
                     (TimestampSynchronizer) null);
-            clock_sequences.add(uuid_gen.generate().getLeastSignificantBits() >>> 48);
+            clock_sequences.add(uuid_gen.generate().clockSequence());
         }
 
         // The loop runs within a few milliseconds, so a clock-derived sequence leaves
