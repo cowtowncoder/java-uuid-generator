@@ -77,7 +77,7 @@ public class RandomBasedGenerator extends NoArgGenerator
             final byte[] buffer = new byte[16];
             _random.nextBytes(buffer);
             r1 = _toLong(buffer, 0);
-            r2 = _toLong(buffer, 1);
+            r2 = _toLong(buffer, 8);
         } else {
             r1 = _random.nextLong();
             r2 = _random.nextLong();

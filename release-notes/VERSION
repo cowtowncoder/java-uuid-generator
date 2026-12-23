@@ -17,6 +17,9 @@ Releases
 #153: Seed clock sequence of default `UUIDTimer` (v1/v6) and `Jug` dummy node id
   from `SecureRandom` instead of system clock
  (contributed by @Keshava-kesh)
+#154: `RandomBasedGenerator` (v4) reuses some random bytes, ignores others, when
+  using `SecureRandom` (reducing randomness of generated UUIDs)
+ (contributed by @Keshava-kesh)
 #155: `EthernetAddress(String)` (and `valueOf(String)`) should reject trailing
   content after 6th group
  (contributed by @Keshava-kesh)

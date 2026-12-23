@@ -1,10 +1,12 @@
 package com.fasterxml.uuid.impl;
 
+import java.io.IOException;
 import java.util.Random;
 import java.util.UUID;
 
 import com.fasterxml.uuid.Generators;
-import com.fasterxml.uuid.NoArgGenerator;
+import com.fasterxml.uuid.UUIDClock;
+import com.fasterxml.uuid.UUIDTimer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,6 +21,16 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UUIDUtilTest
 {
     final static int TEST_REPS = 1_000_000;
+
+    // Fixed clock so that timestamps can be verified exactly
+    private final static long FIXED_TIME_MSECS = 1_700_000_000_123L;
+
+    private final static UUIDClock FIXED_CLOCK = new UUIDClock() {
+        @Override
+        public long currentTimeMillis() {
+            return FIXED_TIME_MSECS;
+        }
+    };
 
     @Test
     public void testNilUUID() {
@@ -48,11 +60,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDTimeBasedCurrentTimemillis() {
-        TimeBasedGenerator generator = Generators.timeBasedGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid2 = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid2));
+    public void testExtractTimestampUUIDTimeBasedFixedClock() throws IOException {
+        UUID uuid = Generators.timeBasedGenerator(null, new UUIDTimer(new Random(1), null, FIXED_CLOCK)).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
 
@@ -68,11 +78,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDTimeBasedReorderedCurrentTimeMillis() {
-        NoArgGenerator generator = Generators.timeBasedReorderedGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid));
+    public void testExtractTimestampUUIDTimeBasedReorderedFixedClock() throws IOException {
+        UUID uuid = Generators.timeBasedReorderedGenerator(null, new UUIDTimer(new Random(1), null, FIXED_CLOCK)).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
     @Test
@@ -87,11 +95,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDEpochBasedCurrentTimeMillis() {
-        NoArgGenerator generator = Generators.timeBasedEpochGenerator();
-        long time = System.currentTimeMillis();
-        UUID uuid = generator.generate();
-        assertEquals(time, UUIDUtil.extractTimestamp(uuid));
+    public void testExtractTimestampUUIDEpochBasedFixedClock() {
+        UUID uuid = Generators.timeBasedEpochGenerator(null, FIXED_CLOCK).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
 
