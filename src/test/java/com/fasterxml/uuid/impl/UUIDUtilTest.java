@@ -1,10 +1,12 @@
 package com.fasterxml.uuid.impl;
 
+import java.io.IOException;
 import java.util.Random;
 import java.util.UUID;
 
 import com.fasterxml.uuid.Generators;
-import com.fasterxml.uuid.NoArgGenerator;
+import com.fasterxml.uuid.UUIDClock;
+import com.fasterxml.uuid.UUIDTimer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,8 +22,15 @@ public class UUIDUtilTest
 {
     final static int TEST_REPS = 1_000_000;
 
-    // Shared `UUIDTimer` (v1, v6) may run ahead of system clock by up to this much
-    final static long MAX_TIMER_ADVANCE_MSECS = 100L;
+    // Fixed clock so that timestamps can be verified exactly
+    private final static long FIXED_TIME_MSECS = 1_700_000_000_123L;
+
+    private final static UUIDClock FIXED_CLOCK = new UUIDClock() {
+        @Override
+        public long currentTimeMillis() {
+            return FIXED_TIME_MSECS;
+        }
+    };
 
     @Test
     public void testNilUUID() {
@@ -51,9 +60,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDTimeBasedCurrentTimemillis() {
-        TimeBasedGenerator generator = Generators.timeBasedGenerator();
-        _verifyCurrentTimestamp(generator, MAX_TIMER_ADVANCE_MSECS);
+    public void testExtractTimestampUUIDTimeBasedFixedClock() throws IOException {
+        UUID uuid = Generators.timeBasedGenerator(null, new UUIDTimer(new Random(1), null, FIXED_CLOCK)).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
 
@@ -69,9 +78,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDTimeBasedReorderedCurrentTimeMillis() {
-        NoArgGenerator generator = Generators.timeBasedReorderedGenerator();
-        _verifyCurrentTimestamp(generator, MAX_TIMER_ADVANCE_MSECS);
+    public void testExtractTimestampUUIDTimeBasedReorderedFixedClock() throws IOException {
+        UUID uuid = Generators.timeBasedReorderedGenerator(null, new UUIDTimer(new Random(1), null, FIXED_CLOCK)).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
     @Test
@@ -86,9 +95,9 @@ public class UUIDUtilTest
     }
 
     @Test
-    public void testExtractTimestampUUIDEpochBasedCurrentTimeMillis() {
-        NoArgGenerator generator = Generators.timeBasedEpochGenerator();
-        _verifyCurrentTimestamp(generator, 0L);
+    public void testExtractTimestampUUIDEpochBasedFixedClock() {
+        UUID uuid = Generators.timeBasedEpochGenerator(null, FIXED_CLOCK).generate();
+        assertEquals(FIXED_TIME_MSECS, UUIDUtil.extractTimestamp(uuid));
     }
 
 
@@ -109,16 +118,5 @@ public class UUIDUtilTest
         assertEquals(0L, UUIDUtil.extractTimestamp(UUID.fromString("00000000-0000-0000-0000-000000000000")));
         assertEquals(0L, UUIDUtil.extractTimestamp(UUIDUtil.nilUUID()));
         assertEquals(0L, UUIDUtil.extractTimestamp(UUIDUtil.maxUUID()));
-    }
-
-    // Clock may tick between calls so cannot expect an exact match
-    private void _verifyCurrentTimestamp(NoArgGenerator generator, long maxAdvance) {
-        final long before = System.currentTimeMillis();
-        final UUID uuid = generator.generate();
-        final long after = System.currentTimeMillis();
-        final long actual = UUIDUtil.extractTimestamp(uuid);
-
-        assertTrue(actual >= before && actual <= after + maxAdvance,
-                () -> "Timestamp "+actual+" not within ["+before+", "+after+" + "+maxAdvance+"]");
     }
 }
