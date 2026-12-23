@@ -1433,11 +1433,9 @@ public class EthernetAddressTest
         for (long highBits : new long[] { 0x0001000000000000L, Long.MIN_VALUE, 0xffff000000000000L }) {
             EthernetAddress address = new EthernetAddress(highBits | expected);
             assertEquals(expected, address.toLong());
-            assertEquals(canonical, address);
+            assertEthernetAddressesMatchHelper(canonical, address);
+            assertEthernetAddressEqualOrderHelper(canonical, address);
             assertEquals(canonical.hashCode(), address.hashCode());
-            assertEquals(0, canonical.compareTo(address));
-            assertEquals(canonical.toString(), address.toString());
-            assertArrayEquals(canonical.toByteArray(), address.toByteArray());
         }
     }
 
@@ -1448,5 +1446,4 @@ public class EthernetAddressTest
         assertEquals(address, new EthernetAddress(address.toString()));
         assertEquals(address, new EthernetAddress(address.toByteArray()));
     }
-
 }
