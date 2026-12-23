@@ -81,7 +81,7 @@ JUG supports 3 original official UUID generation methods as well as later additi
       <version>${version.junit5}</version>
       <scope>test</scope>
     </dependency>
-    <!-- For JUnit 4 parameterized tests migration -->
+    <!-- For JUnit 5 parameterized tests -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-params</artifactId>
