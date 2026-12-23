@@ -160,3 +160,14 @@ Chad Parry (chadparry@github)
   * Reported, contributed fix for #149: `EthernetAddress(long)` retains bits
     outside the documented address range
    [5.2.1]
+
+Keshava P (Keshava-kesh@github)
+  * Contributed #153: Seed clock sequence of default `UUIDTimer` (v1/v6) and `Jug`
+    dummy node id from `SecureRandom` instead of system clock
+   [5.2.1]
+  * Contributed #155: `EthernetAddress(String)` (and `valueOf(String)`) should reject
+    trailing content after 6th group
+   [5.2.1]
+  * Contributed #156: `NameBasedGenerator.generate(String)` should reject names with
+    unpaired surrogates (instead of generating same UUID for distinct names)
+   [5.2.1]
