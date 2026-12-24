@@ -149,19 +149,15 @@ public class NameBasedGenerator extends StringArgGenerator
      */
     private static byte[] _utf8Bytes(String name)
     {
-        for (int i = 0, end = name.length(); i < end; ++i) {
-            char c = name.charAt(i);
-            if (!Character.isSurrogate(c)) {
-                continue;
+        for (int i = 0, end = name.length(); i < end; ) {
+            // Combines valid surrogate pairs; returns unpaired surrogates as-is
+            final int cp = name.codePointAt(i);
+            if (cp >= Character.MIN_SURROGATE && cp <= Character.MAX_SURROGATE) {
+                throw new IllegalArgumentException(String.format(
+                        "Name is not valid UTF-16: unpaired surrogate 0x%04X at index %d",
+                        cp, i));
             }
-            if (Character.isHighSurrogate(c) && (i + 1) < end
-                    && Character.isLowSurrogate(name.charAt(i + 1))) {
-                ++i;
-                continue;
-            }
-            throw new IllegalArgumentException(String.format(
-                    "Name is not valid UTF-16: unpaired surrogate 0x%04X at index %d",
-                    (int) c, i));
+            i += Character.charCount(cp);
         }
         return name.getBytes(_utf8);
     }
