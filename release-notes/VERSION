@@ -10,7 +10,7 @@ Releases
   surrogates (instead of generating same UUID for distinct names)
  (contributed by @Keshava-kesh)
 
-5.2.1 (not yet released)
+5.2.1 (23-Dec-2026)
 
 #149: `EthernetAddress(long)` retains bits outside the documented address range
  (reported, fix contributed by @PHJ2000)
