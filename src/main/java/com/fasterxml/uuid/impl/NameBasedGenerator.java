@@ -149,7 +149,22 @@ public class NameBasedGenerator extends StringArgGenerator
      */
     private static byte[] _utf8Bytes(String name)
     {
+        // Keep main loop tight: names rarely contain anything at or above surrogate range
         for (int i = 0, end = name.length(); i < end; ++i) {
+            if (name.charAt(i) >= Character.MIN_SURROGATE) {
+                _verifySurrogates(name, i);
+                break;
+            }
+        }
+        return name.getBytes(_utf8);
+    }
+
+    /**
+     * Verifies that all surrogates in name, starting at given index, are properly paired.
+     */
+    private static void _verifySurrogates(String name, int start)
+    {
+        for (int i = start, end = name.length(); i < end; ++i) {
             char c = name.charAt(i);
             if (!Character.isSurrogate(c)) {
                 continue;
@@ -163,6 +178,5 @@ public class NameBasedGenerator extends StringArgGenerator
                     "Name is not valid UTF-16: unpaired surrogate 0x%04X at index %d",
                     (int) c, i));
         }
-        return name.getBytes(_utf8);
     }
 }
