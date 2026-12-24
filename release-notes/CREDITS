@@ -171,3 +171,6 @@ Keshava P (Keshava-kesh@github)
   * Contributed #155: `EthernetAddress(String)` (and `valueOf(String)`) should reject
     trailing content after 6th group
    [5.2.1]
+  * Contributed #156: `NameBasedGenerator.generate(String)` should reject names with
+    unpaired surrogates (instead of generating same UUID for distinct names)
+   [5.3.0]
