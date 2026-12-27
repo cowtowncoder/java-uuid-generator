@@ -253,6 +253,50 @@ public class UUIDGeneratorTest
                 "Expected close to 1000 distinct clock sequences, got "+clock_sequences.size());
     }
 
+    /**
+     * Test that version 1 and 6 generators use the clock sequence the timer switched
+     * to on timestamp over-run, and not the one read when the generator was built.
+     */
+    @Test
+    public void testGenerateTimeBasedUUIDFollowsTimerClockSequence() throws Exception
+    {
+        _verifyClockSequenceFollowsTimer(true);
+        _verifyClockSequenceFollowsTimer(false);
+    }
+
+    private void _verifyClockSequenceFollowsTimer(boolean version1) throws Exception
+    {
+        EthernetAddress ethernet_address = new EthernetAddress("87:F5:93:06:D3:0C");
+        // Frozen clock, so that the 10000-per-millisecond counter over-runs quickly
+        UUIDTimer timer = new UUIDTimer(new Random(1234), null, new UUIDClock() {
+            @Override
+            public long currentTimeMillis() { return 1700000000000L; }
+        });
+        NoArgGenerator uuid_gen = version1
+                ? Generators.timeBasedGenerator(ethernet_address, timer)
+                : Generators.timeBasedReorderedGenerator(ethernet_address, timer);
+
+        int clock_sequence = _clockSequenceOf(uuid_gen.generate());
+        assertEquals(timer.getClockSequence() & 0x3FFF, clock_sequence);
+
+        // Over-run takes at most 10000 calls and makes the timer pick a new sequence
+        int new_clock_sequence = clock_sequence;
+        for (int i = 0; i < 100000 && new_clock_sequence == clock_sequence; ++i) {
+            uuid_gen.generate();
+            new_clock_sequence = timer.getClockSequence() & 0x3FFF;
+        }
+        assertNotEquals(clock_sequence, new_clock_sequence,
+                "Timer did not switch clock sequence; cannot verify generator");
+
+        assertEquals(new_clock_sequence, _clockSequenceOf(uuid_gen.generate()));
+    }
+
+    // Clock sequence bits of either a version 1 or a version 6 UUID; `UUID.clockSequence()`
+    // only accepts version 1
+    private static int _clockSequenceOf(UUID uuid) {
+        return (int) ((uuid.getLeastSignificantBits() >>> 48) & 0x3FFF);
+    }
+
     @Test
     public void testV7value() 
     {

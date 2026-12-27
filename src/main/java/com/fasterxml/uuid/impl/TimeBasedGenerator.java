@@ -18,6 +18,11 @@ import com.fasterxml.uuid.*;
  */
 public class TimeBasedGenerator extends NoArgGenerator
 {
+    /**
+     * Bits of the second long that hold the 14-bit clock sequence.
+     */
+    private final static long CLOCK_SEQUENCE_BITS = 0x3FFFL << 48;
+
     /*
     /**********************************************************************
     /* Configuration
@@ -120,7 +125,10 @@ public class TimeBasedGenerator extends NoArgGenerator
         midhiL = ((midhiL << 32) >>> 32); // to get rid of sign extension
         // and reconstruct
         long l1 = (((long) clockLo) << 32) | midhiL;
-        // last detail: must force 2 MSB to be '10'
-        return new UUID(l1, _uuidL2);
+        // 2 MSB are already forced to '10' in `_uuidL2`; clock sequence, however, may
+        // have been reinitialized by the timer on timestamp over-run, so take current
+        long l2 = (_uuidL2 & ~CLOCK_SEQUENCE_BITS)
+                | ((long) (_timer.getClockSequence() & 0x3FFF) << 48);
+        return new UUID(l1, l2);
     }
 }
