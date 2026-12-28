@@ -242,6 +242,10 @@ public class UUIDUtil
         if (uuid == null) {
             return null;
         }
+        // RFC 9562 UUID versions require the 10xx variant; Nil is the exception.
+        if (!NIL_UUID.equals(uuid) && uuid.variant() != 2) {
+            return null;
+        }
         // Ok: so 4 MSB of byte at offset 6...
         long l = uuid.getMostSignificantBits();
         int typeNibble = (((int) l) >> 12) & 0xF;
