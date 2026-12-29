@@ -1476,4 +1476,29 @@ public class EthernetAddressTest
         assertEquals(address, new EthernetAddress(address.toString()));
         assertEquals(address, new EthernetAddress(address.toByteArray()));
     }
+
+    @Test
+    public void intFactoryRejectsEntriesOutsideOctetRange() {
+        for (int index = 0; index < ETHERNET_ADDRESS_ARRAY_LENGTH; ++index) {
+            for (int value : new int[] { 0x100, 0x187, -129, Integer.MIN_VALUE, Integer.MAX_VALUE }) {
+                int[] addr = VALID_ETHERNET_ADDRESS_INT_ARRAY.clone();
+                addr[index] = value;
+                try {
+                    EthernetAddress.valueOf(addr);
+                    fail("Expected exception not caught for entry #"+index+" ("+value+")");
+                } catch (NumberFormatException ex) {
+                    // this is the success case so do nothing
+                }
+            }
+        }
+    }
+
+    @Test
+    public void intFactoryAcceptsSignedByteSpelling() {
+        // 0x87, 0xf5, 0x93, 0xd3 read as signed bytes
+        EthernetAddress address = EthernetAddress.valueOf(
+                new int[] { -121, -11, -109, 0x06, -45, 0x0c });
+        assertEquals(VALID_ETHERNET_ADDRESS_LONG, address.toLong());
+        assertEquals(EthernetAddress.valueOf(VALID_ETHERNET_ADDRESS_INT_ARRAY), address);
+    }
 }
