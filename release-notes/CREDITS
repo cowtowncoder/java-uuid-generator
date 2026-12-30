@@ -174,3 +174,7 @@ Keshava P (Keshava-kesh@github)
   * Contributed #156: `NameBasedGenerator.generate(String)` should reject names with
     unpaired surrogates (instead of generating same UUID for distinct names)
    [5.3.0]
+
+Antoni Arliando (Antoniarliando1@github)
+  * Contributed #160: `UUIDUtil.typeOf(UUID)` should reject non-RFC variant UUIDs
+   [5.3.0]
