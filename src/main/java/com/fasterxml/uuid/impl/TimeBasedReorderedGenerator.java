@@ -109,6 +109,10 @@ public class TimeBasedReorderedGenerator extends NoArgGenerator
      * called directly to construct an instance with known timestamp.
      * NOTE: calling this method directly does NOT guarantee uniqueness of resulting
      * {@link UUID} (caller has to guarantee uniqueness)
+     *<p>
+     * NOTE: since 5.3 clock sequence is taken from the timer at the time of call, so
+     * result for given timestamp may differ between calls, if timer has selected a new
+     * clock sequence (due to timestamp over-run) in between.
      *
      * @param rawTimestamp Timestamp usually obtained from {@link UUIDTimer#getTimestamp()},
      *   used for constructing UUID instance

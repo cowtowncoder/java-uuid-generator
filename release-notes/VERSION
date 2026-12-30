@@ -11,6 +11,9 @@ Releases
  (contributed by @Keshava-kesh)
 #160: `UUIDUtil.typeOf(UUID)` should reject non-RFC variant UUIDs
  (contributed by @Antoniarliando1)
+#161: Time-based generators (v1, v6) should use timer's current clock sequence
+  (instead of ignoring new sequence `UUIDTimer` selects on timestamp over-run)
+ (contributed by @Keshava-kesh)
 #162: `EthernetAddress.valueOf(int[])` should reject out-of-range components
   (instead of silently truncating them)
  (contributed by @Keshava-kesh)
