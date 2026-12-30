@@ -187,7 +187,7 @@ public class EthernetAddress
      * @param addr Binary representation of the ethernet address
      *
      * @throws NumberFormatException if addr is invalid (less or more than
-     *    6 ints in array, or an entry that does not fit in one octet)
+     *    6 ints in array, or an entry outside range -128 to 255)
      */
     public static EthernetAddress valueOf(int[] addr)
         throws NumberFormatException
