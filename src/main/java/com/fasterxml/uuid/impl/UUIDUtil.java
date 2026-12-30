@@ -221,6 +221,12 @@ public class UUIDUtil
         l2 |= (2L << 62); // set 2 MSB to '10'
         return l2;
     }
+
+    // Replaces clock sequence of the second long, retaining node id (low 48 bits)
+    static long _withClockSequence(long l2, int clockSeq)
+    {
+        return initUUIDSecondLong(((long) clockSeq << 48) | (l2 & 0xFFFFFFFFFFFFL));
+    }
     
     /*
     /***********************************************************************
