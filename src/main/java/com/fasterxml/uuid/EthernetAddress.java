@@ -196,8 +196,8 @@ public class EthernetAddress
 
         for (int i = 0; i < addr.length; ++i) {
             int value = addr[i];
-            // Both the unsigned (0 - 255) and the signed-byte (-128 - -1) spelling of
-            // an octet are accepted; anything else would silently become a different one
+            // Accept both unsigned (0 to 255) and signed-byte (-128 to -1) values;
+            // cast below would silently truncate anything else
             if (value < Byte.MIN_VALUE || value > 0xFF) {
                 throw new NumberFormatException("Invalid ethernet address component #"
                         +i+" ("+value+"): has to be between -128 and 255");
