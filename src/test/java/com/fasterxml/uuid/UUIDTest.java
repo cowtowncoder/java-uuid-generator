@@ -392,6 +392,29 @@ public class UUIDTest
     }
     
     /**
+     * Test that typeOf rejects non-RFC variant UUIDs.
+     */
+    @Test
+    public void testTypeOfRejectsNonRfcVariant()
+    {
+        // Valid RFC 9562 controls, all with the 10xx variant
+        assertEquals(UUIDType.TIME_BASED, UUIDUtil.typeOf(UUID.fromString("6ba7b810-9dad-11d1-80b4-00c04fd430c8")));
+        assertEquals(UUIDType.RANDOM_BASED, UUIDUtil.typeOf(UUID.fromString("123e4567-e89b-42d3-a456-426614174000")));
+        assertEquals(UUIDType.TIME_BASED_REORDERED, UUIDUtil.typeOf(UUID.fromString("1ec9414c-232a-6b00-b3c8-9f6bdeced846")));
+        assertEquals(UUIDType.TIME_BASED_EPOCH, UUIDUtil.typeOf(UUID.fromString("017f22e2-79b0-7cc3-98c4-dc0c0c07398f")));
+
+        // Same version nibbles, but with non-RFC variants
+        assertNull(UUIDUtil.typeOf(UUID.fromString("6ba7b810-9dad-11d1-00b4-00c04fd430c8")));
+        assertNull(UUIDUtil.typeOf(UUID.fromString("123e4567-e89b-42d3-c456-426614174000")));
+        assertNull(UUIDUtil.typeOf(UUID.fromString("1ec9414c-232a-6b00-f3c8-9f6bdeced846")));
+        assertNull(UUIDUtil.typeOf(UUID.fromString("017f22e2-79b0-7cc3-58c4-dc0c0c07398f")));
+
+        // Nil keeps its special type; Max remains unrecognized
+        assertEquals(UUIDType.UNKNOWN, UUIDUtil.typeOf(nullUUID));
+        assertNull(UUIDUtil.typeOf(UUIDUtil.maxUUID()));
+    }
+
+    /**
      * Test of hashCode method, of class com.fasterxml.uuid.UUID.
      */
     @Test
