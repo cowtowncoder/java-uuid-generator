@@ -222,7 +222,11 @@ public class UUIDUtil
         return l2;
     }
 
-    // Replaces clock sequence of the second long, retaining node id (low 48 bits)
+    /**
+     * Replaces clock sequence of the second long, retaining node id (low 48 bits)
+     *
+     * @since 5.3
+     */
     static long _withClockSequence(long l2, int clockSeq)
     {
         return initUUIDSecondLong(((long) clockSeq << 48) | (l2 & 0xFFFFFFFFFFFFL));
