@@ -410,8 +410,8 @@ public class UUIDTest
         assertNull(UUIDUtil.typeOf(UUID.fromString("017f22e2-79b0-7cc3-58c4-dc0c0c07398f")));
 
         // Nil keeps its special type; Max remains unrecognized
-        assertEquals(UUIDType.UNKNOWN, UUIDUtil.typeOf(UUID.fromString("00000000-0000-0000-0000-000000000000")));
-        assertNull(UUIDUtil.typeOf(UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff")));
+        assertEquals(UUIDType.UNKNOWN, UUIDUtil.typeOf(nullUUID));
+        assertNull(UUIDUtil.typeOf(UUIDUtil.maxUUID()));
     }
 
     /**

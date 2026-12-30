@@ -243,19 +243,13 @@ public class UUIDUtil
             return null;
         }
         // RFC 9562 UUID versions require the 10xx variant; Nil is the exception.
-        if (!NIL_UUID.equals(uuid) && uuid.variant() != 2) {
-            return null;
+        if (uuid.variant() != 2) {
+            return NIL_UUID.equals(uuid) ? UUIDType.UNKNOWN : null;
         }
         // Ok: so 4 MSB of byte at offset 6...
         long l = uuid.getMostSignificantBits();
         int typeNibble = (((int) l) >> 12) & 0xF;
         switch (typeNibble) {
-        case 0:
-            // possibly null?
-            if (l == 0L && uuid.getLeastSignificantBits() == l) {
-                return UUIDType.UNKNOWN;
-            }
-            break;
         case 1:
             return UUIDType.TIME_BASED;
         case 2:
