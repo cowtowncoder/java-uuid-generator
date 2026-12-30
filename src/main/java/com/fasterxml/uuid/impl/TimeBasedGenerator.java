@@ -36,7 +36,9 @@ public class TimeBasedGenerator extends NoArgGenerator
     protected final UUIDTimer _timer;
 
     /**
-     * Base values for the second long (last 8 bytes) of UUID to construct
+     * Base values for the second long (last 8 bytes) of UUID to construct.
+     * Note that clock sequence included is the initial one: {@link #construct}
+     * replaces it with the current value from timer.
      */
     protected final long _uuidL2;
     
@@ -98,6 +100,10 @@ public class TimeBasedGenerator extends NoArgGenerator
      * called directly to construct an instance with known timestamp.
      * NOTE: calling this method directly does NOT guarantee uniqueness of resulting
      * {@link UUID} (caller has to guarantee uniqueness)
+     *<p>
+     * NOTE: since 5.3 clock sequence is taken from the timer at the time of call, so
+     * result for given timestamp may differ between calls, if timer has selected a new
+     * clock sequence (due to timestamp over-run) in between.
      *
      * @param rawTimestamp Timestamp usually obtained from {@link UUIDTimer#getTimestamp()},
      *   used for constructing UUID instance
@@ -120,7 +126,9 @@ public class TimeBasedGenerator extends NoArgGenerator
         midhiL = ((midhiL << 32) >>> 32); // to get rid of sign extension
         // and reconstruct
         long l1 = (((long) clockLo) << 32) | midhiL;
-        // last detail: must force 2 MSB to be '10'
-        return new UUID(l1, _uuidL2);
+        // Clock sequence may have been reinitialized by the timer on timestamp
+        // over-run, so take the current value and not the one in `_uuidL2`
+        long l2 = UUIDUtil._withClockSequence(_uuidL2, _timer.getClockSequence());
+        return new UUID(l1, l2);
     }
 }
