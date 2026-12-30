@@ -187,7 +187,7 @@ public class EthernetAddress
      * @param addr Binary representation of the ethernet address
      *
      * @throws NumberFormatException if addr is invalid (less or more than
-     *    6 ints in array)
+     *    6 ints in array, or an entry outside range -128 to 255)
      */
     public static EthernetAddress valueOf(int[] addr)
         throws NumberFormatException
@@ -195,7 +195,14 @@ public class EthernetAddress
         byte[] bAddr = new byte[addr.length];
 
         for (int i = 0; i < addr.length; ++i) {
-            bAddr[i] = (byte) addr[i];
+            int value = addr[i];
+            // Accept both unsigned (0 to 255) and signed-byte (-128 to -1) values;
+            // cast below would silently truncate anything else
+            if (value < Byte.MIN_VALUE || value > 0xFF) {
+                throw new NumberFormatException("Invalid ethernet address component #"
+                        +i+" ("+value+"): has to be between -128 and 255");
+            }
+            bAddr[i] = (byte) value;
         }
         return new EthernetAddress(bAddr);
     }

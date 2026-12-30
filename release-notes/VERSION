@@ -11,6 +11,9 @@ Releases
  (contributed by @Keshava-kesh)
 #160: `UUIDUtil.typeOf(UUID)` should reject non-RFC variant UUIDs
  (contributed by @Antoniarliando1)
+#162: `EthernetAddress.valueOf(int[])` should reject out-of-range components
+  (instead of silently truncating them)
+ (contributed by @Keshava-kesh)
 
 5.2.1 (23-Dec-2026)
 
